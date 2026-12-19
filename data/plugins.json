@@ -1,62 +1,164 @@
 [
-  {
-    "id": "BaiReplay",
-    "name": "[精品] BaiReplay",
-    "description": "仿 Hypixel 的服务端回放系统，玩家不需要装模组就能观看回放",
-    "version": "1.0.0",
-    "author": "XueBaiXD",
-    "platform": "Bukkit / Paper / Spigot 1.21.1 & 1.21.11 (仅测试这俩版本)",
-    "icon": "images/plugin-icon-normal.png",
-    "tags": ["娱乐", "工具"],
-    "screenshots": "",
-    "readme": "readmes/BaiReplay.md",
-    "changelog": "changelogs/BaiReplay.md",
-    "download": "downloads/BaiReplay-1.0.0-ciy4gj.jar",
-    "source": ""
-  },
-  {
-    "id": "FactorySimulator",
-    "name": "[开源] FactorySimulator",
-    "description": "一个工厂模拟器插件，让你的玩家来进厂打工吧！",
-    "version": "1.1.1",
-    "author": "XueBaiXD , gjyyds1",
-    "platform": "Bukkit / Paper / Spigot 1.12.2 (仅测试该版本)",
-    "icon": "images/plugin-icon-normal.png",
-    "tags": ["娱乐","玩法"],
-    "screenshots": "",
-    "readme": "readmes/FactorySimulator.md",
-    "changelog": "changelogs/FactorySimulator.md",
-    "download": "https://modrinth.com/plugin/factorysimulator",
-    "source": "https://github.com/XueBaiXD/FactorySimulator"
-  },
-  {
-    "id": "BaiWareHouse",
-    "name": "BaiWareHouse",
-    "description": "一个配置方便，简洁，好用的仓库插件！绝对好用！",
-    "version": "1.0.3",
-    "author": "XueBaiXD",
-    "platform": "Bukkit / Paper / Spigot 1.21.11 (仅测试该版本)",
-    "icon": "images/plugin-icon-normal.png",
-    "tags": ["娱乐","玩法","工具"],
-    "screenshots": "",
-    "readme": "readmes/BaiWareHouse.md",
-    "changelog": "",
-    "download": "downloads/BaiWareHouse-1.0.3.zip",
-    "source": ""
-  },
-  {
-    "id": "BungeeMotd",
-    "name": "BungeeMotd",
-    "description": "融合了ColorMotd，Bungeei，FakePlayer于一体的超级石山插件！",
-    "version": "1.0.3",
-    "author": "XueBaiXD",
-    "platform": "BungeeCord / WaterFall 1.12.2 & 1.21.x (仅测试这俩版本)",
-    "icon": "images/plugin-icon-normal.png",
-    "tags": ["信息显示", "工具"],
-    "screenshots": "",
-    "readme": "",
-    "changelog": "",
-    "download": "downloads/BungeeMotd-1.0.3.jar",
-    "source": ""
-  }
+    {
+        "id":  "AutoLimbo",
+        "name":  "AutoLimbo",
+        "description":  "玩家被子服踢出时自动转送到指定大厅或等待服，可按来源服务器设置黑名单。",
+        "version":  "1.0.0",
+        "author":  "XueBaiXD",
+        "platform":  "Velocity 3.3.0+",
+        "icon":  "images/plugin-icon-normal.png",
+        "tags":  [
+                     "跨服",
+                     "管理"
+                 ],
+        "screenshots":  [
+
+                        ],
+        "readme":  "readmes/AutoLimbo.md",
+        "changelog":  "changelogs/AutoLimbo.md",
+        "download":  "downloads/AutoLimbo-1.0.0.jar",
+        "source":  ""
+    },
+    {
+        "id":  "BaiMenu",
+        "name":  "BaiMenu",
+        "description":  "用 YAML 配置多页 GUI 菜单，支持点击执行命令、传送、切换服务器和打开子菜单。",
+        "version":  "1.0.0",
+        "author":  "XueBaiXD",
+        "platform":  "Paper / Spigot 1.20.1–1.21.x",
+        "icon":  "images/plugin-icon-normal.png",
+        "tags":  [
+                     "菜单",
+                     "工具"
+                 ],
+        "screenshots":  [
+
+                        ],
+        "readme":  "readmes/BaiMenu.md",
+        "changelog":  "changelogs/BaiMenu.md",
+        "download":  "downloads/BaiMenu-1.0.0-KTVmpu.jar",
+        "source":  ""
+    },
+    {
+        "id":  "BaiReplay",
+        "name":  "BaiReplay",
+        "description":  "在服务端录制和回放对局，支持跨服存储与观看，玩家无需安装客户端模组。",
+        "version":  "1.0.1",
+        "author":  "XueBaiXD",
+        "platform":  "Paper 1.20.1–1.21.x",
+        "icon":  "images/plugin-icon-normal.png",
+        "tags":  [
+                     "回放",
+                     "跨服"
+                 ],
+        "screenshots":  [
+
+                        ],
+        "readme":  "readmes/BaiReplay.md",
+        "changelog":  "changelogs/BaiReplay.md",
+        "download":  "downloads/BaiReplay-1.0.1-e1Bn9p.jar",
+        "source":  ""
+    },
+    {
+        "id":  "CommandBanX",
+        "name":  "CommandBanX",
+        "description":  "分组限制玩家命令，支持权限放行、通配符匹配和带命名空间的命令拦截。",
+        "version":  "1.0.0",
+        "author":  "XueBaiXD",
+        "platform":  "Paper 1.21.x",
+        "icon":  "images/plugin-icon-normal.png",
+        "tags":  [
+                     "权限",
+                     "管理"
+                 ],
+        "screenshots":  [
+
+                        ],
+        "readme":  "readmes/CommandBanX.md",
+        "changelog":  "changelogs/CommandBanX.md",
+        "download":  "downloads/CommandBanX-1.0.0-xVBfYd.jar",
+        "source":  ""
+    },
+    {
+        "id":  "HypixelReport",
+        "name":  "HypixelReport",
+        "description":  "玩家举报与管理端处理系统，支持跨服同步举报和处罚记录，可使用 MySQL 或本地 H2。",
+        "version":  "1.0.0",
+        "author":  "XueBaiXD",
+        "platform":  "Paper 1.21.11 / Velocity 3.4.0",
+        "icon":  "images/plugin-icon-normal.png",
+        "tags":  [
+                     "举报",
+                     "管理",
+                     "跨服"
+                 ],
+        "screenshots":  [
+
+                        ],
+        "readme":  "readmes/HypixelReport.md",
+        "changelog":  "changelogs/HypixelReport.md",
+        "download":  "downloads/HypixelReport-1.0.0-Svm66r.jar",
+        "source":  ""
+    },
+    {
+        "id":  "LiteBansX",
+        "name":  "LiteBansX",
+        "description":  "统一管理封禁、禁言和警告记录，同一份插件可部署在代理端与子服。",
+        "version":  "1.0.0",
+        "author":  "XueBaiXD",
+        "platform":  "Paper / Purpur 1.21.1–1.21.11 / Velocity 3.3+",
+        "icon":  "images/plugin-icon-normal.png",
+        "tags":  [
+                     "处罚",
+                     "管理",
+                     "跨服"
+                 ],
+        "screenshots":  [
+
+                        ],
+        "readme":  "readmes/LiteBansX.md",
+        "changelog":  "changelogs/LiteBansX.md",
+        "download":  "downloads/LiteBansX-1.0.0-ApBbp8.jar",
+        "source":  ""
+    },
+    {
+        "id":  "ServerHub",
+        "name":  "ServerHub",
+        "description":  "为群组服提供多大厅回城功能，可指定大厅列表并限制哪些子服允许回城。",
+        "version":  "1.0.0",
+        "author":  "XueBaiXD",
+        "platform":  "Velocity 3.3.0+",
+        "icon":  "images/plugin-icon-normal.png",
+        "tags":  [
+                     "跨服",
+                     "工具"
+                 ],
+        "screenshots":  [
+
+                        ],
+        "readme":  "readmes/ServerHub.md",
+        "changelog":  "changelogs/ServerHub.md",
+        "download":  "downloads/ServerHub-1.0.0.jar",
+        "source":  ""
+    },
+    {
+        "id":  "StarAC",
+        "name":  "StarAC",
+        "description":  "基于 PacketEvents 检测异常移动、战斗和击退行为，为管理员提供反作弊告警。",
+        "version":  "1.0.0",
+        "author":  "XueBaiXD",
+        "platform":  "Paper 1.21.11 · PacketEvents",
+        "icon":  "images/plugin-icon-normal.png",
+        "tags":  [
+                     "反作弊",
+                     "管理"
+                 ],
+        "screenshots":  [
+
+                        ],
+        "readme":  "readmes/StarAC.md",
+        "changelog":  "changelogs/StarAC.md",
+        "download":  "downloads/StarAC-1.0.0-iGKEKZ.jar",
+        "source":  ""
+    }
 ]

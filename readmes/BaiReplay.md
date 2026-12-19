@@ -5,7 +5,7 @@
 玩家不需要装任何客户端模组，直接在服务端录制、上传、观看回放。支持跨服部署，一个插件搞定录制、存储、播放三件事。
 
 - 作者：XueBaiXD
-- 平台：Paper 1.21.1（其他 1.21.x 应该也能跑，未测试）
+- 平台：Paper **1.20.1 ~ 1.21.x**（按 1.20.1 API + Java 17 编译，向上兼容）
 - 依赖：PacketEvents 2.7+、MySQL 8、PlaceholderAPI（可选）、SkinsRestorer（可选）
 
 ---
@@ -32,7 +32,15 @@
 - **自动录制**：游戏开始时自动录制，结束时异步写入数据库，全程不阻塞主线程
 - **免模组回放**：观看者只需要 `/replay <房间号>`，不需要装任何客户端模组
 - **伪造玩家 NPC**：所有录制的玩家用临时 UUID + 原皮肤重生，不会触发权限组、TAB 头衔、聊天前缀等
+- **完整动作还原**：挥手、受击闪红、死亡倒地、潜行、疾跑、主副手与护甲四件套全部按时间轴还原
+- **聊天回放**：游戏内聊天按原时间点重新播放，可在设置里开关
+- **第一人称视角**：选中任意玩家右键即可进入他的第一人称视角，再点一次退出
 - **方块变化还原**：方块的破坏和放置通过数据包还原，不修改真实世界，多个回放可以同时看同一张地图
+- **环境方块还原**：爆炸、火焰蔓延、流体流动、活塞推动、作物生长、实体改方块全部按时间轴还原
+- **场景实体还原**：怪物、弹射物、点燃的 TNT 的生成 / 移动 / 消失也会录制并回放
+- **高光集锦**：`/replay` 列表底部「高光集锦」按钮，点开就是审核通过的高光列表，点击直接跳进回放对应时间点
+- **实体视距管理**：远处实体不会抢跑发包，进入 48 格才生成、超过 80 格回收，再靠近自动补发
+- **多人同看省内存**：同一个回放被多个玩家观看时只反序列化一份，引用计数为 0 后缓存 5 分钟再释放
 - **Hypixel 风格交互**：下界之星控制菜单、快捷栏播放控制、书签跳转、进度条、第一人称视角
 - **跨服部署**：录制服、大厅服、回放服分工，玩家在大厅点一下就能跳过去看
 - **多服务器隔离**：同一个回放服上，不同观看者看不同场次互不干扰，Tab 列表完全独立
@@ -71,8 +79,8 @@
 
 ### 1. 环境要求
 
-- Paper 1.21.1
-- Java 21
+- Paper 1.20.1 ~ 1.21.x（低版本按 1.20.1 API 编译，见下方兼容性说明）
+- Java 17+（Paper 1.21 本身要求 Java 21）
 - MySQL 8 或 MariaDB 10.6+
 - BungeeCord 或 Waterfall（跨服部署时）
 
@@ -98,7 +106,7 @@ CREATE DATABASE bairplay CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 ### 4. 放插件
 
-把 `BaiReplay-1.0.0-xxxxxx.jar` 丢进服务端的 `plugins/` 目录。
+把 `BaiReplay-1.0.1-e1Bn9p.jar` 丢进服务端的 `plugins/` 目录。
 
 ### 5. 回放服放地图
 
@@ -113,7 +121,7 @@ replay-server/
 ├── world_military/
 │   └── ...
 └── plugins/
-    └── BaiReplay-1.0.0-xxxxxx.jar
+    └── BaiReplay-1.0.1-e1Bn9p.jar
 ```
 
 然后在 `config.yml` 里登记：
@@ -125,12 +133,15 @@ replay:
     dust2:
       world: "world_dust2"
       version: 1
+      display-name: "Dust II"   # GUI 显示名，留空则显示地图 ID
     military:
       world: "world_military"
       version: 1
+      display-name: "Military Base"
 ```
 
 `version` 是地图版本号，地图改版后 +1，旧回放会标记为不兼容。
+`display-name` 只影响界面显示（回放列表、`/replay info`、版本警告），不影响录制数据。
 
 ---
 
@@ -192,6 +203,10 @@ storage:
 recording:
   buffer-size-mb: 64              # 内存缓冲区大小
   flush-interval-seconds: 10      # 刷盘间隔
+  auto-stop-empty-seconds: 60     # 参局玩家全部离线多久自动停录，0 = 关闭
+  max-duration-minutes: 180       # 单局最长录制分钟数，0 = 不限制
+  max-samples: 2000000            # 状态样本上限，防超长局打爆内存，0 = 不限制
+  record-entities: true           # 录制怪物 / 弹射物 / TNT
   packet-blacklist:
     - KEEP_ALIVE                  # 不录心跳包
     - PING                        # 不录延迟检测包
@@ -200,10 +215,18 @@ recording:
 ### 回放
 
 ```yaml
+gui:
+  title-prefix: "§8BaiReplay §7» "
+  heads:
+    # 前进/后退按钮的头颅贴图（base64 的 textures 值），留空 = 普通头颅
+    rewind: ""
+    forward: ""
+
 replay:
   server-name: "replay-1"          # 回放服在代理里的名字
   default-speed: 1.0               # 默认播放速度
-  fast-forward-interval: 5         # 快进间隔（秒）
+  fast-forward-interval: 10        # 快进/后退间隔（秒）
+  show-entities: true              # 是否显示怪物 / 弹射物 / TNT
 ```
 
 ### 清理
@@ -231,6 +254,11 @@ storage:
 | `/replay list` | `bairplay.admin` | 列出当前所有活跃录制 |
 | `/replay cleanup` | `bairplay.admin` | 立即清理过期回放 |
 | `/replay reload` | `bairplay.admin` | 重载配置文件 |
+| `/replay delete <房间号>` | `bairplay.admin.delete` | 永久删除指定回放（元数据 + 分块） |
+| `/replay info <房间号>` | `bairplay.use` | 查看回放详细信息（地图、时长、大小、到期时间） |
+| `/replay highlight [备注]` | `bairplay.highlight` | 把当前时刻提交为高光 |
+| `/replay highlights [pending\|all]` | `bairplay.admin` | 查看玩家提交的高光 |
+| `/replay hlreview <id> <approve\|reject>` | `bairplay.admin` | 审核高光 |
 
 房间号是 6 位小写字母 + 数字，比如 `a3k9z7`。输入时大小写不敏感。
 
@@ -242,6 +270,8 @@ storage:
 |---|---|---|
 | `bairplay.use` | true | 使用 `/replay` |
 | `bairplay.admin` | op | 管理命令 |
+| `bairplay.admin.delete` | op | 删除任意回放（`/replay delete`） |
+| `bairplay.highlight` | true | 提交回放高光 |
 | `bairplay.retention.default` | - | 普通玩家保留策略（自定） |
 | `bairplay.retention.vip` | - | VIP 保留策略（自定） |
 | `bairplay.retention.staff` | - | 管理组保留策略（自定） |
@@ -300,31 +330,42 @@ GameEventType.EXTRACT, "撤离点 A");
 
 | 槽位 | 物品 | 功能 |
 |---|---|---|
-| 1 | 指南针 | 传送到指定玩家 |
+| 1 | 指南针 | 传送到指定玩家（活着/已死亡会标注） |
 | 2 | 时钟 | 减速（最低 0.25x） |
 | 3 | 空 | - |
-| 4 | 箭 | 倒退 5 秒 |
+| 4 | **玩家头颅** | 后退 10 秒（贴图可在 config.yml 自定义） |
 | 5 | 书 | 暂停 / 继续 |
-| 6 | 箭 | 前进 5 秒 |
+| 6 | **玩家头颅** | 前进 10 秒（贴图可在 config.yml 自定义） |
 | 7 | 空 | - |
 | 8 | 时钟 | 加速（最高 4x） |
 | 9 | 下界之星 | 打开回放菜单 |
 
+进度、聊天都在时间轴上：**点击聊天消息可以直接跳到那句话的时间点**（设置里可关）。
+前进/后退间隔在 `replay.yml` 的 `fast-forward-interval`，默认 10 秒（与 Hypixel 一致）。
+
 **回放菜单**（右键下界之星）：
 
-- **设置**：聊天消息开关、播放速度、快进间隔
+- **设置**：聊天消息、聊天时间轴、底部进度条、显示其他玩家、夜视、播放速度、快进间隔、旁观飞行速度
 - **书签**：按事件跳转（击杀、撤离、爆炸等）
 - **分享**：复制房间号
-- **提交高光**：暂未接入
+- **提交高光**：把当前时刻标成高光，写入数据库等管理员审核
 - **离开回放**：退出
 
-还有**第一人称视角**：指南针选某个玩家后可以进入他的第一人称视角。
+还有**第一人称视角**：指南针选某个玩家后，左键传送到他附近，**右键进入他的第一人称视角**，再右键一次退出。
 
 **其他操作**：
 
 - 进度显示在 ActionBar（屏幕下方）
 - 观看者之间完全隔离，Tab、实体、头顶显示互相看不见
 - 退出回放时原位置、物品栏、经验值全部恢复
+
+**高光集锦**：
+
+`/replay` 打开的回放列表底部有一排功能按钮，其中「高光集锦」（下界之星图标）就是原来网站上的高光页：
+
+- 只显示管理员审核通过的高光
+- 每条显示房间号、玩家、时间点、备注、提交时间
+- 点击直接进入该回放，并自动跳到对应时间点（跨服部署时会带着时间点一起传到回放服）
 
 ---
 
@@ -342,7 +383,7 @@ BaiReplay 提供了公开 API，任何插件都可以调用。
 <dependency>
     <groupId>com.xuebaixd</groupId>
     <artifactId>BaiReplay</artifactId>
-    <version>1.0.0</version>
+    <version>1.0.1</version>
     <scope>provided</scope>
 </dependency>
 ```
@@ -509,6 +550,10 @@ lines:
 
 玩家进入回放前的位置，退出时用来恢复。跨服观看场景下用。过期时间 1 小时。
 
+### `bairplay_highlight`
+
+玩家提交的高光：房间号、玩家、时间点（tick）、备注、审核状态（0 待审核 / 1 通过 / 2 驳回）。
+
 ---
 
 ## 常见问题
@@ -570,14 +615,60 @@ A: 不会。进入回放前会保存玩家的物品栏、经验值、原位置�
 
 ## 兼容性
 
-- **Paper 1.21.1**（其他 1.21.x 应该也能跑，未测试）
-- **Java 21**
+- **Paper 1.20.1 ~ 1.21.x**
+  - 编译目标是 **Paper 1.20.1 API + Java 17**，class 文件为 Java 17，可运行在 Java 17 / 21 的服务端
+  - 启动时会打印检测到的服务端版本；低于 1.20 会直接拒绝启用，避免"半残"
+  - 所有网络包都走 PacketEvents，插件内部不使用任何 NMS 反射，因此服务端小版本升级不需要重新编译
+- **Java 17 / 21**
 - **MySQL 8 / MariaDB 10.6+**
 - **BungeeCord / Waterfall** 跨服
 - **LuckPerms** 权限组
-- **PacketEvents 2.7+**
+- **PacketEvents**：版本必须能支持你的服务端协议
+  - 1.20.x / 1.21.1 → **PacketEvents 2.7.0+**
+  - 1.21.2 及以上 → 需要更新版本的 PacketEvents（插件编译时用的是 2.7 的 API，PE 保持向后兼容即可）
+  - 启动日志会打印实际加载的 PacketEvents 版本
 - **PlaceholderAPI 2.11+**（可选）
 - **SkinsRestorer**（可选，BC 端 + 每个后端都要装）
+
+---
+
+## 版本历史
+
+### 1.0.1
+
+- 跨服 Forward 通道修正（子通道注册 + 长度前缀协议对齐）
+- 回放格式升级到 v5：护甲四件套、动作流（挥手/受击/死亡）、聊天流
+- 播放端补齐：潜行/疾跑元数据、护甲装备、挥手与受击死亡动画、聊天回放、第一人称视角
+- 位置线性插值 + 只在变化时发包，修掉每 tick 重复传送
+- 后退/跳转时方块回滚到地图原始状态
+- 房间号改为异步预生成池，开局不再卡主线程查库
+- 录制保护：空局自动停录、最大时长、样本上限
+- 新增 `/replay delete <房间号>` 与 Tab 补全
+- 地图版本不一致时给出明确警告
+- 退出回放恢复药水效果、光标物品、血量、饥饿、火焰等完整状态
+- 回放格式 v6：新增非玩家实体流（怪物 / 弹射物 / TNT 的生成、移动、消失）
+- 环境方块补充：燃烧、消退、流体、生长、蔓延、活塞、实体改方块
+- 实体视距管理 + 回放数据引用计数缓存
+- 新增 `/replay info <房间号>`
+- 高光提交与审核落地（`bairplay_highlight` 表 + 命令 + GUI 入口）
+- 高光集锦 GUI：`/replay` 底部按钮，点击直达高光时间点（含跨服跳转）
+- 快捷栏前进/后退改为头颅按钮（贴图可配置），默认间隔 10 秒对齐 Hypixel
+- 传送玩家列表使用真实皮肤头颅，并标注该时间点是否已死亡
+- 聊天时间轴：点击聊天直接跳转；书签里的玩家事件也显示真实头颅
+- 底部进度条升级为 24 段：绿色已播放、灰色未播放、红点是死亡时刻
+- 设置新增「旁观飞行速度」（0.5x–4x），退出时恢复原飞行速度
+- 复查修复：实体生成半径按观看者位置计算、4x 时进度条不再每 tick 刷屏、经验条改为 5 tick 更新、皮肤查询加缓存、`room_id` 兼容 7 位房间号
+- 地图支持 `display-name`：回放列表、`/replay info`、版本不一致警告都显示可读名称；列表筛选可在所有地图之间循环
+- 兼容性：改为按 Paper 1.20.1 API + Java 17 编译，支持 1.20.1 ~ 1.21.x；移除了 1.20.4 才有的 `EntityRemoveEvent` 依赖（实体消失改由采样器补记）
+
+### 1.0.0
+
+- 首个正式版本
+- 完整的录制、存储、回放流程
+- Hypixel 风格交互
+- 跨服部署支持
+- 权限分级保留
+- PlaceholderAPI 变量
 
 ---
 
