@@ -8,7 +8,7 @@
         "platform":  "Velocity 3.3.0+",
         "icon":  "images/plugin-icon-normal.png",
         "tags":  [
-                     "跨服"
+                     "优化"
                  ],
         "screenshots":  [
 
@@ -27,7 +27,7 @@
         "platform":  "Paper / Spigot 1.20.1–1.21.x",
         "icon":  "images/plugin-icon-normal.png",
         "tags":  [
-                     "菜单与回放"
+                     "美化"
                  ],
         "screenshots":  [
 
@@ -46,7 +46,7 @@
         "platform":  "Paper 1.20.1–1.21.x",
         "icon":  "images/plugin-icon-normal.png",
         "tags":  [
-                     "菜单与回放"
+                     "玩法"
                  ],
         "screenshots":  [
 
@@ -65,7 +65,7 @@
         "platform":  "Paper 1.21.x",
         "icon":  "images/plugin-icon-normal.png",
         "tags":  [
-                     "管理与安全"
+                     "管理"
                  ],
         "screenshots":  [
 
@@ -84,7 +84,7 @@
         "platform":  "Paper 1.21.11 / Velocity 3.4.0",
         "icon":  "images/plugin-icon-normal.png",
         "tags":  [
-                     "管理与安全"
+                     "管理"
                  ],
         "screenshots":  [
 
@@ -103,7 +103,7 @@
         "platform":  "Paper / Purpur 1.21.1–1.21.11 / Velocity 3.3+",
         "icon":  "images/plugin-icon-normal.png",
         "tags":  [
-                     "管理与安全"
+                     "管理"
                  ],
         "screenshots":  [
 
@@ -122,7 +122,7 @@
         "platform":  "Velocity 3.3.0+",
         "icon":  "images/plugin-icon-normal.png",
         "tags":  [
-                     "跨服"
+                     "辅助"
                  ],
         "screenshots":  [
 
@@ -141,7 +141,7 @@
         "platform":  "Paper 1.21.11 · PacketEvents",
         "icon":  "images/plugin-icon-normal.png",
         "tags":  [
-                     "管理与安全"
+                     "管理"
                  ],
         "screenshots":  [
 

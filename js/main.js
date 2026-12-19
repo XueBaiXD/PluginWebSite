@@ -22,8 +22,7 @@ async function loadPlugins() {
 }
 
 function renderTagFilter() {
-    const tags = new Set();
-    allPlugins.forEach(p => (p.tags || []).forEach(t => tags.add(t)));
+    const tags = ['玩法', '管理', '优化', '辅助', '美化'];
 
     const container = document.getElementById('tagFilter');
     container.innerHTML = '';
