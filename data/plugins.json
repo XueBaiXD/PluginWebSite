@@ -8,8 +8,7 @@
         "platform":  "Velocity 3.3.0+",
         "icon":  "images/plugin-icon-normal.png",
         "tags":  [
-                     "跨服",
-                     "管理"
+                     "跨服"
                  ],
         "screenshots":  [
 
@@ -28,8 +27,7 @@
         "platform":  "Paper / Spigot 1.20.1–1.21.x",
         "icon":  "images/plugin-icon-normal.png",
         "tags":  [
-                     "菜单",
-                     "工具"
+                     "菜单与回放"
                  ],
         "screenshots":  [
 
@@ -48,8 +46,7 @@
         "platform":  "Paper 1.20.1–1.21.x",
         "icon":  "images/plugin-icon-normal.png",
         "tags":  [
-                     "回放",
-                     "跨服"
+                     "菜单与回放"
                  ],
         "screenshots":  [
 
@@ -68,8 +65,7 @@
         "platform":  "Paper 1.21.x",
         "icon":  "images/plugin-icon-normal.png",
         "tags":  [
-                     "权限",
-                     "管理"
+                     "管理与安全"
                  ],
         "screenshots":  [
 
@@ -88,9 +84,7 @@
         "platform":  "Paper 1.21.11 / Velocity 3.4.0",
         "icon":  "images/plugin-icon-normal.png",
         "tags":  [
-                     "举报",
-                     "管理",
-                     "跨服"
+                     "管理与安全"
                  ],
         "screenshots":  [
 
@@ -109,9 +103,7 @@
         "platform":  "Paper / Purpur 1.21.1–1.21.11 / Velocity 3.3+",
         "icon":  "images/plugin-icon-normal.png",
         "tags":  [
-                     "处罚",
-                     "管理",
-                     "跨服"
+                     "管理与安全"
                  ],
         "screenshots":  [
 
@@ -130,8 +122,7 @@
         "platform":  "Velocity 3.3.0+",
         "icon":  "images/plugin-icon-normal.png",
         "tags":  [
-                     "跨服",
-                     "工具"
+                     "跨服"
                  ],
         "screenshots":  [
 
@@ -150,8 +141,7 @@
         "platform":  "Paper 1.21.11 · PacketEvents",
         "icon":  "images/plugin-icon-normal.png",
         "tags":  [
-                     "反作弊",
-                     "管理"
+                     "管理与安全"
                  ],
         "screenshots":  [
 
