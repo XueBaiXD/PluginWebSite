@@ -1,39 +1,18 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <title>雪白的插件小屋</title>
-    <!-- 提前设置主题 class，避免闪烁 -->
-    <script>
-        (function () {
-            try {
-                var saved = localStorage.getItem('BaiReplay-theme') || 'blue';
-                document.documentElement.className = 'theme-' + saved;
-            } catch (e) {}
-        })();
-    </script>
-
-    <!-- 主题变量 -->
-    <link rel="stylesheet" href="css/themes/blue.css">
-    <link rel="stylesheet" href="css/themes/purple.css">
-    <link rel="stylesheet" href="css/themes/green.css">
-    <link rel="stylesheet" href="css/themes/orange.css">
-    <link rel="stylesheet" href="css/themes/pink.css">
-    <link rel="stylesheet" href="css/themes/cyan.css">
-    <link rel="stylesheet" href="css/themes/light.css">
-
-    <!-- 主样式 -->
-    <link rel="stylesheet" href="css/base.css">
-
-    <!-- 页面专属 -->
-    <link rel="icon" type="image/png" href="images/favicon.png">
-    <!-- plugin.html / post.html / announcements.html / site-changelog.html 额外加 highlight.js 的样式 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>没有找到页面 · 雪白的插件小屋</title>
+    <meta name="description" content="页面未找到。">
+    <link rel="icon" href="/images/plugins/lodge.png">
+    <script src="/js/theme.js"></script>
+    <link rel="stylesheet" href="/css/base.css">
+    <script defer src="/js/site.js"></script>
 </head>
 <body>
-<main class="container" style="text-align:center; padding-top: 100px;">
-    <h1 style="font-size: 72px; color: #4a9eff;">404</h1>
-    <p style="color: #8b8b8b;">这个页面消失了，或者从来没存在过</p>
-    <a href="index.html" class="btn btn-primary" style="margin-top:24px;">回到首页</a>
-</main>
+<header id="header"></header>
+<main id="main" class="container empty"><h1>404</h1><p>这个页面已经搬走了，或者地址有误。</p><a class="btn primary" href="/">回到插件小屋</a></main>
+<footer id="footer"></footer>
 </body>
 </html>

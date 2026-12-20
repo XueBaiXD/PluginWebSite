@@ -64,7 +64,7 @@ function renderLinks(links) {
     const parts = [];
 
     for (const [key, value] of Object.entries(links)) {
-        if (!value) continue;
+        if (!value || (!['qq', 'email'].includes(key) && !value.startsWith('https://'))) continue;
 
         const label = LABELS[key] || key;
 
@@ -84,14 +84,4 @@ function renderLinks(links) {
 
     if (parts.length === 0) return '';
     return `<div class="team-links">${parts.join('')}</div>`;
-}
-
-function escapeHtml(s) {
-    if (s == null) return '';
-    return String(s)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
 }

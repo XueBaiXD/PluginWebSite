@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>站点管理 · 雪白的插件小屋</title>
+    <meta name="description" content="雪白的插件小屋站点管理。">
+    <meta name="robots" content="noindex,nofollow">
+    <link rel="icon" href="/images/plugins/lodge.png">
+    <script src="/js/theme.js"></script>
+    <link rel="stylesheet" href="/css/base.css">
+    <script defer src="/js/site.js"></script>
+    <script defer src="/js/admin.js"></script>
+</head>
+<body>
+<header id="header"></header>
+<main id="main" class="container narrow content admin">
+    <div class="page-heading">
+        <h1>站点管理</h1>
+        <p>维护插件资料，发布公告和网站更新记录。</p>
+    </div>
+    <section class="panel" id="login">
+        <h2>连接 GitHub</h2>
+        <p>仅限 XueBaiXD。请使用只授权给 PluginWebSite 的<a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">细粒度令牌</a>，将 Contents 设为读写，建议使用短有效期。</p>
+        <p>令牌只在本页内存中使用，请求直接发送到 api.github.com。请核对网站域名，勿在公共设备使用。</p>
+        <label>GitHub 访问令牌<input type="password" id="token" autocomplete="off" spellcheck="false" placeholder="github_pat_…" aria-describedby="status"></label>
+        <button type="button" class="btn primary" id="connect">验证身份并连接</button>
+    </section>
+    <section id="workspace" hidden>
+        <div class="row"><strong id="session"></strong><button class="text-btn" id="logout">断开连接</button></div>
+        <div class="tabs">
+            <button data-mode="plugins">插件资料</button>
+            <button data-mode="announcements">公告</button>
+            <button data-mode="site-changelogs">更新记录</button>
+        </div>
+        <div class="panel">
+            <fieldset id="editor">
+                <label>编辑对象<select id="entry"></select></label>
+                <div id="metadata">
+                    <div class="row"><label>功能分类<select id="category"></select></label><label>适用平台<input id="support" maxlength="160" required></label></div>
+                    <label>插件简介<textarea id="description" rows="4" maxlength="600" required></textarea></label>
+                    <p>版本、下载、作者和开源状态由插件发布流程维护。</p>
+                </div>
+                <label id="markdownLabel">使用说明（Markdown）</label>
+                <textarea id="markdown" aria-labelledby="markdownLabel" rows="14" spellcheck="false"></textarea>
+                <p>请勿写入数据库凭据、密钥、私人仓库地址等敏感信息。发布后内容将公开。</p>
+                <button class="btn primary" id="publish">提交并部署</button>
+            </fieldset>
+        </div>
+    </section>
+    <p id="status" role="status"></p>
+</main>
+<footer id="footer"></footer>
+</body>
+</html>

@@ -1,194 +1,104 @@
-document.addEventListener('DOMContentLoaded', async () => {
-    const params = new URLSearchParams(location.search);
-    const id = params.get('id');
+'use strict';
 
-    if (!id) {
-        showError('缺少插件 ID');
+const container = byId('pluginDetail');
+const returnParams = new URLSearchParams();
+for (const key of ['q', 'tag', 'platform', 'stars', 'sort']) {
+    if (query.has(key)) returnParams.set(key, query.get(key));
+}
+if (returnParams.size) byId('back').href = 'index.html?' + returnParams;
+
+async function initDetail() {
+    const statsReady = loadStats();
+    const plugins = await getData('/data/plugins.json');
+    const p = plugins.find(entry => entry.id === query.get('id'));
+    if (!p) {
+        container.innerHTML = '<div class="empty">没有找到这个插件，请返回列表查看其他插件。</div>';
         return;
     }
-
-    try {
-        const res = await fetch('data/plugins.json');
-        const plugins = await res.json();
-        const plugin = plugins.find(p => p.id === id);
-
-        if (!plugin) {
-            showError('没有找到这个插件');
-            return;
-        }
-
-        document.title = plugin.name + ' - XueBaiXD';
-        await renderDetail(plugin);
-    } catch (e) {
-        console.error(e);
-        showError('加载失败');
-    }
-});
-
-async function renderDetail(plugin) {
-    const container = document.getElementById('pluginDetail');
-
-    // ===== 头部图标 =====
-    const iconHtml = plugin.icon
-        ? `<img class="plugin-detail-icon" src="${escapeHtml(plugin.icon)}" alt="${escapeHtml(plugin.name)}">`
-        : `<div class="plugin-icon-placeholder" style="width:96px;height:96px;font-size:36px;">${escapeHtml(plugin.name.charAt(0))}</div>`;
-
-    // ===== 顶部按钮 =====
-    const buttons = [];
-    if (plugin.download) {
-        buttons.push(`<a href="${escapeHtml(plugin.download)}" class="btn btn-primary" target="_blank" rel="noopener">下载</a>`);
-    }
-    if (plugin.source) {
-        buttons.push(`<a href="${escapeHtml(plugin.source)}" class="btn btn-outline" target="_blank" rel="noopener">源码</a>`);
-    }
-
-    // ===== 并行加载 README 和 CHANGELOG =====
-    const [readmeHtml, changelogHtml] = await Promise.all([
-        loadMarkdown(plugin.readme),
-        loadMarkdown(plugin.changelog)
-    ]);
-
-    // ===== 截图 =====
-    const screenshotsHtml = (plugin.screenshots && plugin.screenshots.length > 0)
-        ? plugin.screenshots.map(src =>
-            `<img class="screenshot" src="${escapeHtml(src)}" alt="截图" loading="lazy">`
-        ).join('')
-        : '<div class="empty">暂无截图</div>';
-
-    // ===== 组装页面 =====
+    document.title = `${p.name} v${p.version} · 雪白的插件小屋`;
+    document.querySelector('meta[name="description"]').content = p.description;
+    const tabs = { intro: '使用说明', changelog: '更新记录' };
+    if (p.screenshots?.length) tabs.screenshots = '效果截图';
     container.innerHTML = `
-        <div class="plugin-detail-header">
-            ${iconHtml}
-            <div class="plugin-detail-info">
-                <h1 class="plugin-detail-title">${escapeHtml(plugin.name)}</h1>
-                <div class="plugin-detail-meta">
-                    v${escapeHtml(plugin.version)} · ${escapeHtml(plugin.platform)} · by ${escapeHtml(plugin.author)}
+        <section class="panel overview">
+            <div class="row">
+                ${art(p)}
+                <div class="identity">
+                    <h1>${pluginName(p)} <small>v${escapeHtml(p.version)}</small></h1>
+                    <p>${escapeHtml(p.platform)}</p>
                 </div>
-                <div class="plugin-detail-actions">
-                    ${buttons.join('')}
-                </div>
+                ${starButton(p)}
+                <button class="icon-btn" id="share" title="复制详情页链接">${icon('link')}</button>
             </div>
-        </div>
-
-        <div class="tabs">
-            <button class="tab-btn active" data-tab="intro">插件介绍</button>
-            <button class="tab-btn" data-tab="screenshots">插件效果</button>
-            <button class="tab-btn" data-tab="changelog">更新记录</button>
-        </div>
-
-        <div class="tab-panel active" data-panel="intro">
-            ${readmeHtml}
-        </div>
-
-        <div class="tab-panel" data-panel="screenshots">
-            <div class="screenshots">${screenshotsHtml}</div>
-        </div>
-
-        <div class="tab-panel" data-panel="changelog">
-            ${changelogHtml}
-        </div>
-    `;
-
-    // ===== 绑定 Tab 切换 =====
-    bindTabs();
-
-    // ===== 代码高亮 =====
-    if (window.hljs) {
-        container.querySelectorAll('pre code').forEach(block => {
-            hljs.highlightElement(block);
-        });
-    }
-
-    // ===== 灯箱 =====
-    bindLightbox();
-}
-
-// ===== 加载并渲染 markdown =====
-async function loadMarkdown(path) {
-    if (!path) {
-        return '<div class="empty">暂无内容</div>';
-    }
-    try {
-        const res = await fetch(path);
-        if (!res.ok) {
-            return '<div class="empty">内容加载失败</div>';
-        }
-        const md = await res.text();
-        return `<div class="readme">${marked.parse(md)}</div>`;
-    } catch (e) {
-        console.warn('markdown 加载失败', path, e);
-        return '<div class="empty">内容加载失败</div>';
-    }
-}
-
-// ===== Tab 切换（锚点对齐，不跳动）=====
-function bindTabs() {
-    const buttons = document.querySelectorAll('.tab-btn');
-    const panels = document.querySelectorAll('.tab-panel');
-    const tabsEl = document.querySelector('.tabs');
-
-    if (!tabsEl) return;
-
-    buttons.forEach(btn => {
-        btn.addEventListener('click', () => {
-            const target = btn.dataset.tab;
-
-            // 1. 记录 Tab 栏在屏幕上的位置（切换前）
-            const beforeTop = tabsEl.getBoundingClientRect().top;
-
-            // 2. 切换内容
-            buttons.forEach(b => b.classList.toggle('active', b === btn));
-            panels.forEach(p => p.classList.toggle('active', p.dataset.panel === target));
-
-            // 3. 计算切换后 Tab 栏的位置
-            const afterTop = tabsEl.getBoundingClientRect().top;
-
-            // 4. 补偿滚动，让 Tab 栏回到原来的屏幕位置
-            const delta = afterTop - beforeTop;
-            if (delta !== 0) {
-                window.scrollBy(0, delta);
+            <p class="summary">${escapeHtml(p.description)}</p>
+            <div class="row details">
+                <span class="category" data-type="${escapeHtml(p.tags[0])}">${escapeHtml(p.tags[0])}</span>
+                <span>作者　${escapeHtml(p.author)}</span>
+                <span id="downloadCount"></span>
+            </div>
+            <div class="row downloads">
+                <div class="row" id="buttons">${downloadLink(p, '下载 JAR')}</div>
+                ${p.source ? `<a class="btn" href="${escapeHtml(p.source)}" rel="noopener">${icon('code')}源码 ZIP</a>` : ''}
+            </div>
+            <div id="checksum" class="row" hidden></div>
+        </section>
+        <div class="tabs">${Object.entries(tabs).map(([key, label]) =>
+            `<button data-tab="${key}" aria-controls="${key}">${label}</button>`).join('')}</div>
+        ${Object.keys(tabs).map(key => `<section class="panel readme" id="${key}" hidden>正在加载内容…</section>`).join('')}`;
+    byId('share').onclick = () => copyText(`${location.origin}/plugin.html?id=${encodeURIComponent(p.id)}`);
+    statsReady.then(() => {
+        if (!mirror(p)) return;
+        byId('buttons').innerHTML = downloadLink(p, '下载 JAR') + downloadLink(p, '站内备用下载', true);
+        byId('downloadCount').innerHTML = downloadCount(p);
+    });
+    if (p.screenshots?.length) {
+        byId('screenshots').innerHTML = p.screenshots.map((src, i) =>
+            `<button class="screenshot"><img src="${escapeHtml(src)}" alt="查看截图 ${i+1}" loading="lazy"></button>`).join('');
+        const dialog = byId('lightbox');
+        byId('screenshots').onclick = e => {
+            const button = e.target.closest('button');
+            if (button) {
+                dialog.querySelector('img').src = button.firstElementChild.src;
+                dialog.showModal();
             }
+        };
+        dialog.onclick = () => dialog.close();
+    }
+    function selectTab(key) {
+        container.querySelectorAll('[data-tab]').forEach(button => {
+            const selected = button.dataset.tab === key;
+            button.setAttribute('aria-pressed', selected);
+            byId(button.dataset.tab).hidden = !selected;
         });
-    });
-}
-
-// ===== 灯箱 =====
-function bindLightbox() {
-    const lightbox = document.getElementById('lightbox');
-    const img = document.getElementById('lightboxImg');
-    const close = document.getElementById('lightboxClose');
-
-    document.querySelectorAll('.screenshot').forEach(el => {
-        el.addEventListener('click', () => {
-            img.src = el.src;
-            lightbox.classList.add('active');
-        });
-    });
-
-    lightbox.addEventListener('click', e => {
-        if (e.target === lightbox || e.target === close) {
-            lightbox.classList.remove('active');
+    }
+    selectTab(Object.hasOwn(tabs, query.get('tab')) ? query.get('tab') : 'intro');
+    container.querySelector('.tabs').onclick = event => {
+        const button = event.target.closest('button');
+        if (!button) return;
+        const key = button.dataset.tab;
+        selectTab(key);
+        if (key === 'intro') query.delete('tab');
+        else query.set('tab', key);
+        history.replaceState(null, '', '?' + query);
+    };
+    await Promise.all(['intro','changelog'].map(async key => {
+        const panel = byId(key);
+        try {
+            const md = await getData(key === 'intro' ? p.readme : p.changelog, 'text');
+            if (key === 'changelog') {
+                const current = md.split(/\r?\n#\s/)[0];
+                const digest = current.match(/SHA-256[：:\s`]*([a-f\d]{64})\b/i)?.[1];
+                if (digest && current.includes(p.download.split('/').pop())) {
+                    const area = byId('checksum');
+                    area.hidden = false;
+                    area.innerHTML = `SHA-256 <code>${digest}</code><button class="icon-btn" title="复制 SHA-256">${icon('copy')}</button>`;
+                    area.querySelector('button').onclick = () => copyText(digest);
+                }
+            }
+            renderMarkdown(panel, md);
+        } catch {
+            retry(panel, '文档加载失败，仍可使用上方的下载按钮。');
         }
-    });
-
-    document.addEventListener('keydown', e => {
-        if (e.key === 'Escape') lightbox.classList.remove('active');
-    });
+    }));
 }
-
-// ===== 错误显示 =====
-function showError(msg) {
-    document.getElementById('pluginDetail').innerHTML =
-        `<div class="empty">${escapeHtml(msg)}<br><br><a href="index.html">← 返回列表</a></div>`;
-}
-
-// ===== HTML 转义 =====
-function escapeHtml(s) {
-    if (s == null) return '';
-    return String(s)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-}
+initDetail().catch(() => retry(container));

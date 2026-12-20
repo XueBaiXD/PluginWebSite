@@ -1,0 +1,34 @@
+name: 核验并同步插件下载
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+concurrency:
+  group: plugin-files
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'XueBaiXD/PluginWebSite' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 校验网站
+        run: |
+          node scripts/release.cjs
+          for file in js/*.js api/*.js scripts/*.cjs; do node --check "$file"; done
+          node --test scripts/*.test.cjs
+      - name: 同步已核验的 JAR
+        run: node scripts/sync.cjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: 核对 Vercel 生产站、统计和站内下载
+        run: node scripts/production.cjs

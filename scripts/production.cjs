@@ -1,0 +1,47 @@
+'use strict';
+
+// 只读核对 Vercel 生产站，绝不访问 Release 下载地址以免增加计数。
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const { setTimeout: pause } = require('node:timers/promises');
+const plugins = require('../data/plugins.json');
+const site = 'https://pluginwebsite-eta.vercel.app';
+
+async function read(path, method = 'GET') {
+    const response = await fetch(site + path, { method, signal: AbortSignal.timeout(10000) });
+    if (!response.ok) throw new Error(`${path} HTTP ${response.status}`);
+    return response;
+}
+
+async function verify() {
+    const home = await (await read('/')).text();
+    assert(home.includes('id="pluginGrid"') && home.includes('/js/site.js'), '首页未更新');
+    const admin = await (await read('/admin.html')).text();
+    assert(admin.includes('/js/admin.js'), '管理页未更新');
+    const data = await (await read('/data/plugins.json')).json();
+    assert.deepEqual(data, plugins, '插件目录不一致');
+    const counts = await (await read('/api/downloads')).json();
+    for (const plugin of plugins) {
+        const asset = counts[plugin.id];
+        assert(asset && asset.file === plugin.download.split('/').pop() && Number.isSafeInteger(asset.count), `缺少统计 ${plugin.id}`);
+    }
+    await Promise.all(plugins.map(async plugin => {
+        const response = await read('/' + plugin.download, 'HEAD');
+        const bytes = Number(response.headers.get('content-length'));
+        assert.equal(bytes, fs.statSync(plugin.download).size, plugin.id);
+        console.log('站内下载与统计已核对', plugin.id, bytes, counts[plugin.id].count);
+    }));
+    console.log('Vercel 生产站检查通过', site);
+}
+async function main() {
+    const attempts = process.env.GITHUB_ACTIONS ? 12 : 1;
+    for (let i = 1; i <= attempts; i++) {
+        try { await verify(); return; }
+        catch (e) {
+            console.log(`第 ${i} 次检查`, e.message.slice(0, 200));
+            if (i === attempts) throw e;
+            await pause(15000);
+        }
+    }
+}
+main().catch(() => { process.exitCode = 1; });
