@@ -16,8 +16,13 @@ async function read(path, method = 'GET') {
 async function verify() {
     const home = await (await read('/')).text();
     assert(home.includes('id="pluginGrid"') && home.includes('/js/site.js'), '首页未更新');
-    const admin = await (await read('/admin.html')).text();
-    assert(admin.includes('/js/admin.js'), '管理页未更新');
+    const shell = await (await read('/js/site.js')).text();
+    assert(!shell.includes('/admin.html'), '页脚仍有旧管理入口');
+    for (const path of ['/admin.html', '/js/admin.js']) {
+        const response = await fetch(site + path, { method: 'HEAD', redirect: 'manual', signal: AbortSignal.timeout(10000) });
+        assert.equal(response.status, 404, `${path} 未下线`);
+        console.log('已确认下线', path, response.status);
+    }
     const data = await (await read('/data/plugins.json')).json();
     assert.deepEqual(data, plugins, '插件目录不一致');
     const counts = await (await read('/api/downloads')).json();

@@ -17,12 +17,8 @@ XueBaiXD 的 Minecraft 插件分享站。Vercel 从本仓库 main 分支部署�
 - 详情页保留「站内备用下载」。镜像未就绪、接口失败或 GitHub 限流且无可用缓存时自动使用站内 JAR 并隐藏数字。静态环境下不依赖函数也能使用网站。
 - 工作流失败时先核对 Actions 日志、目录、文件名和 SHA-256。修复后重新运行工作流即可，已验证的附件将跳过。Vercel 项目使用仓库根目录部署，保留 `api` 路由和 `vercel.json`。核对生产部署提交和 `/api/downloads` 返回结果。
 
-## 站点管理
+## 本地编辑与发布
 
-打开网站页脚的「站点管理」或 `/admin.html`。仅供 GitHub 账号 XueBaiXD 使用。
-
-1. 通过页面上的 GitHub 链接创建短期细粒度访问令牌，仓库只选 PluginWebSite，Contents 权限选 Read and write。仅在已核对域名的本人设备使用。不要把令牌发到聊天、写入代码或提交到仓库。
-2. 令牌只保存在当前页面的内存。浏览器直接请求 GitHub API 校验账号和仓库权限。可以编辑插件简介、分类、平台、使用说明，以及新增或编辑公告和网站更新记录。插件版本和下载仍按原发布流程维护。
-3. 检查内容，点击「提交并部署」并确认文件范围。文档与索引以一个提交写入 main。远端变化时停止提交，请复制草稿后重新连接。成功提交、离开页面或点击「断开连接」会清除会话。无需其他服务端配置。完成后可在 GitHub 撤销令牌。
+在本地修改页面、数据和文档，用 Git 只暂存本次更新的文件。检查 `git diff --cached` 后提交并推送至 `origin/main`。Vercel 自动部署，GitHub Actions 核对生产站和下载文件。访客无需注册或登录。
 
 公告放在 announcements，按数字前缀命名 Markdown 文件，并将文件名加入 data/announcements.json。无公告时保留空数组。站点更新记录由 site-changelogs 和 data/site-changelogs.json 独立维护，团队信息存放在 data/team.json。Markdown 使用本地 Marked 和 Highlight.js 渲染，许可证随 vendor 目录保留。

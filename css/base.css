@@ -319,14 +319,3 @@ input:not(:placeholder-shown) + kbd { display:none }
     .readme h2 { font-size:18px }
     .readme pre code,.readme pre code.hljs { font-size:12px }
 }
-/* 站点管理 */
-.admin p { margin:12px 0; font-size:14px; color:var(--body) }
-.admin label { display:block; flex:1; margin:16px 0 6px; color:var(--ink); font-weight:600 }
-.admin fieldset { margin:0; padding:0; border:none; min-width:0 }
-.admin :is(input,select,textarea) { display:block; width:100%; padding:10px 14px; margin-top:6px; font-size:15px; font-weight:400; border:1px solid var(--line); background:var(--bg); border-radius:9px }
-.admin textarea { font:14px/1.8 Consolas,"Microsoft YaHei",monospace; resize:vertical }
-.admin .btn { margin-top:20px }
-.admin #status { font-size:15px; color:var(--accent); overflow-wrap:anywhere }
-.admin #logout { margin-left:auto }
-.admin #metadata .row { display:grid; grid-template-columns:1fr 2fr }
-@media(max-width:680px) { .admin #metadata .row { display:block } }

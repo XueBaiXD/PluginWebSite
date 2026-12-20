@@ -137,7 +137,7 @@ function initShell() {
         </div>`;
     byId('footer').innerHTML = `<div class="container footer-bar"><span>© 2026 XueBaiXD · 用爱发电</span>
         <a href="https://github.com/XueBaiXD" target="_blank" rel="noopener">GitHub</a>
-        <a href="/admin.html">站点管理</a></div><div role="status" id="notice"></div>`;
+        </div><div role="status" id="notice"></div>`;
     document.querySelectorAll('[data-icon]').forEach(el => { el.outerHTML = icon(el.dataset.icon); });
     document.querySelectorAll('#header [aria-controls]').forEach(toggle => {
         const target = byId(toggle.getAttribute('aria-controls'));
