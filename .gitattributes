@@ -1,2 +1,3 @@
 # Preserve the exact bytes of upstream licenses and notices.
 licenses/** -text
+vendor/fusion-pixel/** -text

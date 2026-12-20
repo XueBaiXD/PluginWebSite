@@ -17,7 +17,7 @@ async function verifyFile(path) {
     const response = await read('/' + path);
     const online = Buffer.from(await response.arrayBuffer());
     const local = fs.readFileSync(path);
-    if (path.endsWith('.png') || path.startsWith('licenses/')) {
+    if (path.endsWith('.png') || path.startsWith('licenses/') || path.startsWith('vendor/fusion-pixel/')) {
         assert(online.equals(local), `线上文件字节不一致 ${path}`);
     } else {
         const normalize = data => data.toString('utf8').replaceAll('\r\n', '\n');
@@ -38,7 +38,8 @@ async function verify() {
     assert(announcements.includes(rules), '公告列表缺少网站规定');
     assert.deepEqual(announcements, require('../data/announcements.json'));
     await Promise.all([
-        'images/cabin-title.png', 'css/base.css', 'js/main.js', 'js/plugin.js', 'js/markdown.js',
+        'images/cabin-title.png', 'css/base.css', 'js/site.js', 'js/main.js', 'js/plugin.js', 'js/markdown.js',
+        'vendor/fusion-pixel/fusion-pixel-12px-proportional-zh_hans.otf.woff2', 'vendor/fusion-pixel/OFL.txt',
         'announcements/' + rules, 'data/site-changelogs.json',
         ...plugins.flatMap(p => p.license ? [p.license.file, ...(p.license.notices || [])] : [])
     ].map(verifyFile));

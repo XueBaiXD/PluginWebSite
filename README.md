@@ -2,6 +2,12 @@
 
 XueBaiXD 的 Minecraft 插件分享站。Vercel 从本仓库 main 分支部署。首页、插件说明和备用下载均为静态资源，下载统计由 `api/downloads.js` 提供。无需安装前端依赖、数据库或构建框架。界面配色、鼠标拖尾开关、收藏和浏览方式仅保存在访客本机。右上角的调色盘可切换主题和像素星屑拖尾。拖尾只响应鼠标移动，系统开启减少动态效果时默认关闭。
 
+## 字体与动效
+
+页面预加载 [缝合像素字体 2026.11.10](https://github.com/TakWolf/fusion-pixel-font/releases/tag/2026.11.10) 的 12px 简体中文比例版 WOFF2 文件。原始字体、[SIL OFL 1.1](vendor/fusion-pixel/OFL.txt) 和随附的上游许可都保存在 `vendor/fusion-pixel/`。无需在电脑上安装字体。代码、校验值和协议原文使用等宽字体。
+
+鼠标拖尾在 `js/site.js` 的 `initTrail` 中绘制，`lifetime` 以毫秒为单位控制淡出时长。停止移动后，最后一颗星点消失时会停止绘制。
+
 ## 添加或更新插件
 
 1. 在 `data/plugins.json` 中新增或更新一个对象。id 必须唯一且稳定，旧链接 `plugin.html?id=插件ID` 继续有效。

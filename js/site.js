@@ -203,23 +203,25 @@ function reveal(element) {
 function initTrail() {
     const toggle = byId('trailToggle');
     const key = 'cabin-trail';
+    const lifetime = 1050;
+    const dots = [];
     let preference;
     try { preference = localStorage.getItem(key); } catch { /* 默认跟随系统 */ }
-    let enabled;
-    let frame = 0;
-    let cursor = 0;
-    let prev;
-    let point;
-    const pool = [];
-    const layer = document.createElement('div');
-    layer.id = 'cursorTrail';
-    layer.setAttribute('aria-hidden', 'true');
+    let enabled, layer, ctx, accent, center, pending, last, bounds;
+    let frame = 0, sequence = 0;
 
+    function clear() {
+        if (bounds) {
+            ctx.clearRect(bounds.left, bounds.top, bounds.right - bounds.left, bounds.bottom - bounds.top);
+            bounds = null;
+        }
+    }
     function stop() {
         cancelAnimationFrame(frame);
         frame = 0;
-        prev = null;
-        for (const particle of pool) particle.animation?.cancel();
+        pending = last = null;
+        dots.length = 0;
+        clear();
     }
     function apply() {
         enabled = preference === 'on' || (!reducedMotion.matches && preference !== 'off');
@@ -235,52 +237,104 @@ function initTrail() {
     reducedMotion.addEventListener?.('change', apply);
     apply();
 
-    // 固定上限，按距离插值，浏览器只需合成位移和透明度。
-    function spark(x, y) {
-        if (!pool[cursor]) {
-            const node = document.createElement('i');
-            layer.append(node);
-            pool.push({ node });
-        }
-        const particle = pool[cursor];
-        cursor = (cursor + 1) % 40;
-        particle.animation?.cancel();
-        const dx = Math.round(Math.random() * 20 - 10);
-        const dy = Math.round(Math.random() * 15 + 9);
-        const at = (u, v, scale) => `translate3d(${Math.round(u)}px,${Math.round(v)}px,0) scale(${scale})`;
-        particle.animation = particle.node.animate([
-            { transform: at(x, y, 1), opacity: 0.95 },
-            { transform: at(x + dx / 2, y - 3, 0.85), opacity: 0.8, offset: 0.28 },
-            { transform: at(x + dx, y + dy, 0.2), opacity: 0 }
-        ], { duration: 380, easing: 'ease-out' });
+    function resize() {
+        if (!layer) return;
+        stop();
+        // 一个画布像素对应两个 CSS 像素，高分屏也保留清晰的方块轮廓。
+        layer.width = Math.ceil(innerWidth / 2);
+        layer.height = Math.ceil(innerHeight / 2);
+    }
+    function colors() {
+        const style = getComputedStyle(document.documentElement);
+        accent = style.getPropertyValue('--accent').trim();
+        center = style.getPropertyValue('--ink').trim();
     }
 
-    function draw() {
-        frame = 0;
-        const { x, y, time } = point;
-        if (!prev || time - prev.time > 100) {
-            prev = point;
-            spark(x, y);
+    // 沿真实路径按距离取样。鼠标停顿、离开窗口后从新位置起笔。
+    function sample(point, now) {
+        const dx = point.x - (last?.x ?? point.x);
+        const dy = point.y - (last?.y ?? point.y);
+        const distance = Math.hypot(dx, dy);
+        if (!last || now - last.time > 110 || distance > 180) {
+            last = { ...point, time: now };
+            dots.push({ ...last, start: true, star: false });
+            sequence = 0;
             return;
         }
-        const dx = x - prev.x;
-        const dy = y - prev.y;
-        const distance = Math.hypot(dx, dy);
-        if (distance < 6) return;
-        const steps = Math.min(4, Math.ceil(distance / 12));
-        for (let i = 1; i <= steps; i++) spark(prev.x + dx * i / steps, prev.y + dy * i / steps);
-        prev = point;
+        const steps = Math.floor(distance / 5);
+        if (!steps) return;
+        const start = last;
+        for (let i = 1; i <= steps; i++) {
+            const t = (5 * i) / distance;
+            last = { x: start.x + dx * t, y: start.y + dy * t,
+                time: start.time + (now - start.time) * t, star: ++sequence % 5 === 0 };
+            dots.push(last);
+        }
+        if (dots.length > 256) dots.splice(0, dots.length - 256);
     }
 
-    if (!layer.animate) { toggle.hidden = true; return; }
+    function draw(now) {
+        frame = 0;
+        if (pending) {
+            sample(pending, now);
+            pending = null;
+        }
+        clear();
+        while (dots.length && now - dots[0].time >= lifetime) dots.shift();
+        if (!dots.length) return;
+        let left = layer.width, top = layer.height, right = 0, bottom = 0;
+        let px, py;
+        for (const dot of dots) {
+            const age = (now - dot.time) / lifetime;
+            const x = Math.round(dot.x), y = Math.round(dot.y);
+            left = Math.min(left, x - 4);
+            top = Math.min(top, y - 4);
+            right = Math.max(right, x + 5);
+            bottom = Math.max(bottom, y + 5);
+            ctx.fillStyle = accent;
+            // 前端是连续的像素线，后端逐渐露出定距的四角星。
+            if (age < 0.26 && !dot.start && px !== undefined) {
+                const length = Math.max(Math.abs(x - px), Math.abs(y - py));
+                ctx.globalAlpha = 0.78 * (1 - age / 0.26);
+                for (let j = 0; j < length; j++) {
+                    ctx.fillRect(Math.round(px + (x - px) * j / length), Math.round(py + (y - py) * j / length), 1, 1);
+                }
+            }
+            ctx.globalAlpha = (1 - age) * (dot.star ? 1 : 0.72);
+            if (dot.star && age < 0.82) {
+                const r = age < 0.48 ? 2 : 1;
+                ctx.fillRect(x - r, y, 2 * r + 1, 1);
+                ctx.fillRect(x, y - r, 1, 2 * r + 1);
+                ctx.fillStyle = center;
+            }
+            const size = !dot.star && age < 0.32 ? 2 : 1;
+            ctx.fillRect(x, y, size, size);
+            px = x;
+            py = y;
+        }
+        bounds = { left, top, right, bottom };
+        frame = requestAnimationFrame(draw);
+    }
+
     document.addEventListener('pointermove', event => {
         if (!enabled || event.pointerType !== 'mouse' || document.hidden) return;
-        if (!layer.isConnected) document.body.append(layer);
-        point = { x: event.clientX, y: event.clientY, time: event.timeStamp };
+        if (!layer) {
+            layer = document.createElement('canvas');
+            layer.id = 'cursorTrail';
+            layer.setAttribute('aria-hidden', 'true');
+            ctx = layer.getContext('2d');
+            if (!ctx) { layer = null; enabled = false; toggle.hidden = true; return; }
+            resize();
+            colors();
+            document.body.append(layer);
+        }
+        pending = { x: event.clientX / 2, y: event.clientY / 2 };
         if (!frame) frame = requestAnimationFrame(draw);
     }, { passive: true });
-    document.addEventListener('pointerleave', stop);
+    byId('themes').addEventListener('click', colors);
+    document.addEventListener('pointerleave', () => { pending = last = null; });
     document.addEventListener('visibilitychange', stop);
+    window.addEventListener('resize', resize);
     window.addEventListener('pagehide', stop);
     window.addEventListener('blur', stop);
 }
