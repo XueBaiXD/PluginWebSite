@@ -102,8 +102,12 @@ function mirror(p) {
     const asset = stats[p.id];
     return asset?.file === p.download.split('/').pop() ? asset : null;
 }
+function downloadUrl(p, backup = false) {
+    const asset = !backup && mirror(p);
+    return asset ? `https://github.com/XueBaiXD/PluginWebSite/releases/download/plugin-files/${encodeURIComponent(asset.file)}` : `/${p.download}`;
+}
 function downloadLink(p, label = '下载', backup = false) {
-    const url = !backup && mirror(p) ? `https://github.com/XueBaiXD/PluginWebSite/releases/download/plugin-files/${encodeURIComponent(mirror(p).file)}` : `/${p.download}`;
+    const url = downloadUrl(p, backup);
     return `<a class="btn ${backup ? '' : 'primary'}" href="${escapeHtml(url)}" download aria-label="${label} ${escapeHtml(p.id)}">${icon('download')}${label}</a>`;
 }
 
@@ -129,13 +133,16 @@ function initShell() {
                 `<a href="/${id}.html" ${id === page && !stars ? 'aria-current="page"' : ''}>${icon(glyph)}${text}</a>`).join('')}</nav>
             <div class="actions">
                 <a id="stars" class="favorites" title="我的收藏" href="/index.html?stars=1" ${stars ? 'aria-current="page"' : ''}>${icon('star')}<span>我的收藏</span></a>
-                <button class="icon-btn" title="切换配色" aria-expanded="false" aria-controls="themes">${icon('palette')}</button>
+                <button class="icon-btn" title="配色与鼠标拖尾" aria-expanded="false" aria-controls="themes">${icon('palette')}</button>
                 <div id="themes" class="popup" hidden>${Object.entries(themes).map(([key, label]) =>
-                    `<button data-theme="${key}" aria-pressed="${document.documentElement.dataset.theme === key}">${label}${icon('check')}</button>`).join('')}</div>
+                    `<button data-theme="${key}" aria-pressed="${document.documentElement.dataset.theme === key}">${label}${icon('check')}</button>`).join('')}
+                    <button id="trailToggle">鼠标拖尾${icon('check')}</button>
+                </div>
                 <button class="icon-btn" id="hamburger" title="导航菜单" aria-expanded="false" aria-controls="navigation">${icon('menu')}</button>
             </div>
         </div>`;
     byId('footer').innerHTML = `<div class="container footer-bar"><span>© 2026 XueBaiXD · 用爱发电</span>
+        <a href="/post.html?type=announcements&amp;file=0001-20261220-rules.md">网站规定</a>
         <a href="https://github.com/XueBaiXD" target="_blank" rel="noopener">GitHub</a>
         </div><div role="status" id="notice"></div>`;
     document.querySelectorAll('[data-icon]').forEach(el => { el.outerHTML = icon(el.dataset.icon); });
@@ -156,11 +163,11 @@ function initShell() {
         });
     });
     byId('themes').onclick = event => {
-        const button = event.target.closest('button');
+        const button = event.target.closest('button[data-theme]');
         if (!button) return;
         const key = button.dataset.theme;
         document.documentElement.dataset.theme = key;
-        byId('themes').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === button));
+        byId('themes').querySelectorAll('[data-theme]').forEach(b => b.setAttribute('aria-pressed', b === button));
         try { localStorage.setItem('cabin-theme', key); } catch { notify('本次配色仅在当前页面生效'); }
     };
     document.addEventListener('click', event => {
@@ -180,4 +187,103 @@ function initShell() {
         }
     });
 }
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const reveals = new WeakMap();
+
+// 仅对主动切换的区域做短过渡，快速切换时取消上一段动画。
+function reveal(element) {
+    if (reducedMotion.matches || !element.animate) return;
+    reveals.get(element)?.cancel();
+    reveals.set(element, element.animate([
+        { opacity: 0.55, transform: 'translateY(5px)' },
+        { opacity: 1, transform: 'translateY(0)' }
+    ], { duration: 155, easing: 'ease-out' }));
+}
+
+function initTrail() {
+    const toggle = byId('trailToggle');
+    const key = 'cabin-trail';
+    let preference;
+    try { preference = localStorage.getItem(key); } catch { /* 默认跟随系统 */ }
+    let enabled;
+    let frame = 0;
+    let cursor = 0;
+    let prev;
+    let point;
+    const pool = [];
+    const layer = document.createElement('div');
+    layer.id = 'cursorTrail';
+    layer.setAttribute('aria-hidden', 'true');
+
+    function stop() {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        prev = null;
+        for (const particle of pool) particle.animation?.cancel();
+    }
+    function apply() {
+        enabled = preference === 'on' || (!reducedMotion.matches && preference !== 'off');
+        toggle.setAttribute('aria-pressed', enabled);
+        if (!enabled) stop();
+    }
+    toggle.onclick = () => {
+        preference = enabled ? 'off' : 'on';
+        apply();
+        try { localStorage.setItem(key, preference); } catch { /* 只在当前页面生效 */ }
+        notify(enabled ? '已开启鼠标拖尾' : '已关闭鼠标拖尾');
+    };
+    reducedMotion.addEventListener?.('change', apply);
+    apply();
+
+    // 固定上限，按距离插值，浏览器只需合成位移和透明度。
+    function spark(x, y) {
+        if (!pool[cursor]) {
+            const node = document.createElement('i');
+            layer.append(node);
+            pool.push({ node });
+        }
+        const particle = pool[cursor];
+        cursor = (cursor + 1) % 40;
+        particle.animation?.cancel();
+        const dx = Math.round(Math.random() * 20 - 10);
+        const dy = Math.round(Math.random() * 15 + 9);
+        const at = (u, v, scale) => `translate3d(${Math.round(u)}px,${Math.round(v)}px,0) scale(${scale})`;
+        particle.animation = particle.node.animate([
+            { transform: at(x, y, 1), opacity: 0.95 },
+            { transform: at(x + dx / 2, y - 3, 0.85), opacity: 0.8, offset: 0.28 },
+            { transform: at(x + dx, y + dy, 0.2), opacity: 0 }
+        ], { duration: 380, easing: 'ease-out' });
+    }
+
+    function draw() {
+        frame = 0;
+        const { x, y, time } = point;
+        if (!prev || time - prev.time > 100) {
+            prev = point;
+            spark(x, y);
+            return;
+        }
+        const dx = x - prev.x;
+        const dy = y - prev.y;
+        const distance = Math.hypot(dx, dy);
+        if (distance < 6) return;
+        const steps = Math.min(4, Math.ceil(distance / 12));
+        for (let i = 1; i <= steps; i++) spark(prev.x + dx * i / steps, prev.y + dy * i / steps);
+        prev = point;
+    }
+
+    if (!layer.animate) { toggle.hidden = true; return; }
+    document.addEventListener('pointermove', event => {
+        if (!enabled || event.pointerType !== 'mouse' || document.hidden) return;
+        if (!layer.isConnected) document.body.append(layer);
+        point = { x: event.clientX, y: event.clientY, time: event.timeStamp };
+        if (!frame) frame = requestAnimationFrame(draw);
+    }, { passive: true });
+    document.addEventListener('pointerleave', stop);
+    document.addEventListener('visibilitychange', stop);
+    window.addEventListener('pagehide', stop);
+    window.addEventListener('blur', stop);
+}
+
 initShell();
+initTrail();

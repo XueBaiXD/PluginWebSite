@@ -1,5 +1,17 @@
 'use strict';
 
+// 长文档只高亮靠近视口的代码，隐藏标签页无需提前处理。
+function highlight(block) {
+    if (window.hljs && hljs.getLanguage(block.className.slice(9))) hljs.highlightElement(block);
+}
+const codeVisibility = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        codeVisibility.unobserve(target);
+        highlight(target);
+    }
+}, { rootMargin: '450px' }) : null;
+
 // 只渲染文档需要的 Markdown 元素，不保留原始 HTML、事件属性或脚本链接。
 function renderMarkdown(container, source) {
     const template = document.createElement('template');
@@ -39,7 +51,10 @@ function renderMarkdown(container, source) {
     }
     container.replaceChildren(template.content);
     for (const block of container.querySelectorAll('pre code')) {
-        if (window.hljs && block.className && hljs.getLanguage(block.className.slice(9))) hljs.highlightElement(block);
+        if (block.className) {
+            if (codeVisibility) codeVisibility.observe(block);
+            else highlight(block);
+        }
         const copy = document.createElement('button');
         copy.type = 'button';
         copy.className = 'icon-btn';

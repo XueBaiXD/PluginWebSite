@@ -22,7 +22,16 @@ function checkCatalog() {
         ids.add(p.id);
         assert(/^\d+\.\d+\.\d+$/.test(p.version));
         assert.equal(p.name, (p.source ? '[开源]' : '') + p.id);
-        if (p.source) assert.equal(p.source, `https://github.com/XueBaiXD/${p.id}/archive/refs/tags/v${p.version}.zip`);
+        if (p.source) {
+            assert.equal(p.source, `https://github.com/XueBaiXD/${p.id}/archive/refs/tags/v${p.version}.zip`);
+            const dir = `licenses/${p.id}-${p.version}/`;
+            assert(p.license?.name, `${p.id} 缺少开源协议`);
+            assert.equal(p.license.file, dir + 'LICENSE.txt');
+            for (const path of [p.license.file, ...(p.license.notices || [])]) {
+                assert(path.startsWith(dir) && /^[\w.-]+\.txt$/.test(path.slice(dir.length)), path);
+                assert(fs.readFileSync(path, 'utf8').trim(), path);
+            }
+        } else assert(!p.license, `${p.id} 未公开源码，请检查开源协议入口`);
         assert(p.tags.length === 1 && ['玩法','管理','优化','辅助','美化'].includes(p.tags[0]));
         assert(/^downloads\/[\w.-]+\.jar$/.test(p.download) && p.download.startsWith(`downloads/${p.id}-${p.version}`));
         assert(!files.has(p.download), '重复下载文件');

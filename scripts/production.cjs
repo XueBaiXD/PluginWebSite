@@ -13,11 +13,35 @@ async function read(path, method = 'GET') {
     return response;
 }
 
+async function verifyFile(path) {
+    const response = await read('/' + path);
+    const online = Buffer.from(await response.arrayBuffer());
+    const local = fs.readFileSync(path);
+    if (path.endsWith('.png') || path.startsWith('licenses/')) {
+        assert(online.equals(local), `线上文件字节不一致 ${path}`);
+    } else {
+        const normalize = data => data.toString('utf8').replaceAll('\r\n', '\n');
+        assert.equal(normalize(online), normalize(local), `线上内容不一致 ${path}`);
+    }
+    console.log('线上文件已核对', path, online.length);
+}
+
 async function verify() {
     const home = await (await read('/')).text();
     assert(home.includes('id="pluginGrid"') && home.includes('/js/site.js'), '首页未更新');
     const shell = await (await read('/js/site.js')).text();
     assert(!shell.includes('/admin.html'), '页脚仍有旧管理入口');
+    const rules = '0001-20261220-rules.md';
+    assert(shell.includes(rules) && shell.includes('trailToggle'), '页脚或拖尾开关未更新');
+    assert(home.includes('/images/cabin-title.png'), '首页招牌未更新');
+    const announcements = await (await read('/data/announcements.json')).json();
+    assert(announcements.includes(rules), '公告列表缺少网站规定');
+    assert.deepEqual(announcements, require('../data/announcements.json'));
+    await Promise.all([
+        'images/cabin-title.png', 'css/base.css', 'js/main.js', 'js/plugin.js', 'js/markdown.js',
+        'announcements/' + rules, 'data/site-changelogs.json',
+        ...plugins.flatMap(p => p.license ? [p.license.file, ...(p.license.notices || [])] : [])
+    ].map(verifyFile));
     for (const path of ['/admin.html', '/js/admin.js']) {
         const response = await fetch(site + path, { method: 'HEAD', redirect: 'manual', signal: AbortSignal.timeout(10000) });
         assert.equal(response.status, 404, `${path} 未下线`);

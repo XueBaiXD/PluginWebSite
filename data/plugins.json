@@ -57,7 +57,11 @@
         "readme":  "readmes/BaiReplay.md",
         "changelog":  "changelogs/BaiReplay.md",
         "download":  "downloads/BaiReplay-2.0.1.jar",
-        "source":  "https://github.com/XueBaiXD/BaiReplay/archive/refs/tags/v2.0.1.zip"
+        "source":  "https://github.com/XueBaiXD/BaiReplay/archive/refs/tags/v2.0.1.zip",
+        "license": {
+            "name": "MIT",
+            "file": "licenses/BaiReplay-2.0.1/LICENSE.txt"
+        }
     },
     {
         "id":  "CommandBanX",
@@ -97,7 +101,15 @@
         "readme":  "readmes/cpi18n.md",
         "changelog":  "changelogs/cpi18n.md",
         "download":  "downloads/cpi18n-1.5.4.jar",
-        "source":  "https://github.com/XueBaiXD/cpi18n/archive/refs/tags/v1.5.4.zip"
+        "source":  "https://github.com/XueBaiXD/cpi18n/archive/refs/tags/v1.5.4.zip",
+        "license": {
+            "name": "MIT",
+            "file": "licenses/cpi18n-1.5.4/LICENSE.txt",
+            "notices": [
+                "licenses/cpi18n-1.5.4/THIRD-PARTY.txt",
+                "licenses/cpi18n-1.5.4/Apache-2.0.txt"
+            ]
+        }
     },
     {
         "id":  "HypixelReport",

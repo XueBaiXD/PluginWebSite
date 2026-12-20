@@ -12,14 +12,18 @@ const onlyStars = query.get('stars') === '1';
 let listView = false;
 try { listView = localStorage.getItem('cabin-layout') === 'list'; } catch { /* 使用网格 */ }
 
+// 每个插件只创建一次卡片。统计到达后保留原有链接节点、焦点和滚动位置。
+const cards = new Map();
 function card(p) {
     const names = platforms(p);
     const label = names.length ? names.join(' / ') : p.platform;
-    return `<article class="plugin-card">
+    const node = document.createElement('article');
+    node.className = 'plugin-card';
+    node.innerHTML = `
         <div class="card-head">
             ${art(p)}
             <div class="card-title">
-                <h2><a href="plugin.html?id=${encodeURIComponent(p.id)}${location.search ? '&amp;' + escapeHtml(location.search.slice(1)) : ''}">${pluginName(p)}</a></h2>
+                <h2><a>${pluginName(p)}</a>${p.source && p.license ? `<a class="license-mark" title="查看 ${escapeHtml(p.id)} 的开源协议">${escapeHtml(p.license.name)}</a>` : ''}</h2>
                 <div class="meta" title="${escapeHtml(p.platform)}">v${escapeHtml(p.version)}<span>·</span>${escapeHtml(label)}</div>
             </div>
             ${starButton(p)}
@@ -29,11 +33,11 @@ function card(p) {
             <span class="category" data-type="${escapeHtml(p.tags[0])}">${escapeHtml(p.tags[0])}</span>
             ${downloadCount(p)}
             ${downloadLink(p)}
-        </div>
-    </article>`;
+        </div>`;
+    return node;
 }
 
-function show() {
+function show(animate = false) {
     const q = search.value.trim();
     const words = q.toLowerCase().split(/\s+/);
     const params = new URLSearchParams();
@@ -49,7 +53,7 @@ function show() {
         if (onlyStars && !saved.has(p.id)) return false;
         if (active !== '全部' && !p.tags.includes(active)) return false;
         if (platform.value && !platforms(p).includes(platform.value)) return false;
-        const text = [p.name, p.id, p.author, p.version, p.tags, p.platform, p.description].join(' ').toLowerCase();
+        const text = [p.name, p.id, p.author, p.version, p.tags, p.platform, p.description, p.license?.name].join(' ').toLowerCase();
         return words.every(word => text.includes(word));
     });
     if (sort.value === 'name') list.sort((a, b) => a.id.localeCompare(b.id, 'en'));
@@ -70,9 +74,30 @@ function show() {
         show();
         search.focus();
     };
-    grid.innerHTML = list.map(card).join('') || `<div class="empty">${onlyStars && !filtered ?
-        '还没有收藏插件，点卡片上的星标就能把它留在这台设备上。<p><a href="/">浏览全部插件</a></p>' :
-        '没有找到匹配的插件，试试其他关键词或清空筛选。'}</div>`;
+    if (!list.length) {
+        grid.innerHTML = `<div class="empty">${onlyStars && !filtered ?
+            '还没有收藏插件，点卡片上的星标就能把它留在这台设备上。<p><a href="/">浏览全部插件</a></p>' :
+            '没有找到匹配的插件，试试其他关键词或清空筛选。'}</div>`;
+        return;
+    }
+    const nodes = list.map(p => {
+        if (!cards.has(p.id)) cards.set(p.id, card(p));
+        const node = cards.get(p.id);
+        const link = node.querySelector('h2 a');
+        const href = 'plugin.html?id=' + encodeURIComponent(p.id) + (suffix ? '&' + params : '');
+        if (link.getAttribute('href') !== href) {
+            link.setAttribute('href', href);
+            node.querySelector('.license-mark')?.setAttribute('href', href + '&tab=license');
+        }
+        const star = node.querySelector('.star');
+        star.setAttribute('aria-pressed', saved.has(p.id));
+        star.title = (saved.has(p.id) ? '取消收藏 ' : '收藏 ') + p.id;
+        return node;
+    });
+    if (grid.childElementCount !== nodes.length || nodes.some((n,i) => grid.children[i] !== n)) {
+        grid.replaceChildren(...nodes);
+        if (animate) reveal(grid);
+    }
 }
 
 function layout() {
@@ -102,12 +127,14 @@ async function initCatalog() {
     if (!sort.value) sort.selectedIndex = 0;
     byId('tagFilter').onclick = e => {
         const button = e.target.closest('button');
-        if (button) { active = button.dataset.tag; show(); }
+        if (button) { active = button.dataset.tag; show(true); }
     };
-    platform.onchange = sort.onchange = search.oninput = show;
+    platform.onchange = sort.onchange = () => show(true);
+    search.oninput = () => show();
     view.onclick = () => {
         listView = !listView;
         layout();
+        reveal(grid);
         try { localStorage.setItem('cabin-layout', listView ? 'list' : 'grid'); } catch { /* 保留当前布局 */ }
     };
     document.addEventListener('keydown', e => {
@@ -122,9 +149,13 @@ async function initCatalog() {
     layout();
     show();
     await loadingStats;
-    const focused = document.activeElement;
-    const position = [...grid.querySelectorAll('a,button')].indexOf(focused);
-    show();
-    if (position >= 0) grid.querySelectorAll('a,button')[position]?.focus({ preventScroll: true });
+    for (const p of plugins) {
+        const node = cards.get(p.id);
+        if (!node || !mirror(p)) continue;
+        const link = node.querySelector('.card-foot a');
+        link.href = downloadUrl(p);
+        if (!node.querySelector('.count')) link.insertAdjacentHTML('beforebegin', downloadCount(p));
+    }
+    if (sort.value === 'downloads') show();
 }
 initCatalog();
