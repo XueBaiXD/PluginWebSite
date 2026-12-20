@@ -78,9 +78,9 @@
     {
         "id":  "cpi18n",
         "name":  "[开源]cpi18n",
-        "description":  "玩家可用 /lang 切换英语、简体中文和繁体中文。支持菜单、计分板、物品说明等界面翻译，可按场景自定义术语。",
-        "version":  "1.5.2",
-        "author":  "SmallGodGold（原作者） / XueBaiXD（维护）",
+        "description":  "玩家可用 /lang 切换英语、简体中文和繁体中文，或恢复跟随客户端。支持本地保存偏好，按场景翻译菜单、计分板、物品说明和系统消息，保护玩家名与自定义术语。",
+        "version":  "1.5.4",
+        "author":  "SmallGodGold(Xiaol789zxc)（原作者） / XueBaiXD（维护）",
         "platform":  "Bukkit / Spigot / Paper 1.8–26.x（兼容目标）",
         "icon":  "images/plugin-icon-normal.png",
         "tags":  [
@@ -91,8 +91,8 @@
                         ],
         "readme":  "readmes/cpi18n.md",
         "changelog":  "changelogs/cpi18n.md",
-        "download":  "downloads/cpi18n-1.5.2.jar",
-        "source":  "https://github.com/XueBaiXD/cpi18n/archive/refs/tags/v1.5.2.zip"
+        "download":  "downloads/cpi18n-1.5.4.jar",
+        "source":  "https://github.com/XueBaiXD/cpi18n/archive/refs/tags/v1.5.4.zip"
     },
     {
         "id":  "HypixelReport",
