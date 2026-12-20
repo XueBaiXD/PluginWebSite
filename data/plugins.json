@@ -39,11 +39,11 @@
     },
     {
         "id":  "BaiReplay",
-        "name":  "BaiReplay",
-        "description":  "在服务端录制和回放对局，支持跨服存储与观看，玩家无需安装客户端模组。",
-        "version":  "1.0.1",
+        "name":  "[开源]BaiReplay",
+        "description":  "开源对局录制与回放，支持跨服观看、第一人称视角、书签和高光跳转，无需客户端模组。",
+        "version":  "2.0.1",
         "author":  "XueBaiXD",
-        "platform":  "Paper 1.20.1–1.21.x",
+        "platform":  "Spigot / Paper 1.8–26.x",
         "icon":  "images/plugin-icon-normal.png",
         "tags":  [
                      "玩法"
@@ -53,8 +53,8 @@
                         ],
         "readme":  "readmes/BaiReplay.md",
         "changelog":  "changelogs/BaiReplay.md",
-        "download":  "downloads/BaiReplay-1.0.1-e1Bn9p.jar",
-        "source":  ""
+        "download":  "downloads/BaiReplay-2.0.1.jar",
+        "source":  "https://github.com/XueBaiXD/BaiReplay/archive/refs/tags/v2.0.1.zip"
     },
     {
         "id":  "CommandBanX",
