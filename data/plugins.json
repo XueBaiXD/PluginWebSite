@@ -112,6 +112,26 @@
         }
     },
     {
+        "id":  "GhastWars",
+        "name":  "GhastWars",
+        "description":  "乐魂战空岛小游戏，驾驶乐魂守护队友复活，采矿购物并迎战缩圈。支持单图、多图、配图向导和 Geyser 基岩版菜单。",
+        "version":  "1.0.0",
+        "author":  "XueBaiXD",
+        "platform":  "Paper 1.21.6–1.21.11",
+        "icon":  "images/plugins/GhastWars.png",
+        "updated":  "2026-12-31T23:32:12+08:00",
+        "tags":  [
+                     "玩法"
+                 ],
+        "screenshots":  [
+
+                        ],
+        "readme":  "readmes/GhastWars.md",
+        "changelog":  "changelogs/GhastWars.md",
+        "download":  "downloads/GhastWars-1.0.0.jar",
+        "source":  ""
+    },
+    {
         "id":  "HypixelReport",
         "name":  "HypixelReport",
         "description":  "玩家举报与管理端处理系统，支持跨服同步举报和处罚记录，可使用 MySQL 或本地 H2。",
