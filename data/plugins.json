@@ -20,6 +20,24 @@
         "source":  ""
     },
     {
+        "id":  "BaiCoinShop",
+        "name":  "BaiCoinShop",
+        "description":  "用烟雨币购买供应箱钥匙和限时会员，确认扣款后发货，支持离线后领取和订单核对。",
+        "version":  "1.0.0",
+        "author":  "XueBaiXD",
+        "platform":  "Spigot 1.8.8 兼容端",
+        "icon":  "images/plugin-icon-normal.png",
+        "updated":  "2027-01-01T22:17:32+08:00",
+        "tags":  [
+                     "玩法"
+                 ],
+        "screenshots":  [],
+        "readme":  "readmes/BaiCoinShop.md",
+        "changelog":  "changelogs/BaiCoinShop.md",
+        "download":  "downloads/BaiCoinShop-1.0.0.jar",
+        "source":  ""
+    },
+    {
         "id":  "BaiMenu",
         "name":  "BaiMenu",
         "description":  "用 YAML 配置多页 GUI 菜单，支持点击执行命令、传送、切换服务器和打开子菜单。",
